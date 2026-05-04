@@ -20,14 +20,15 @@ User Task
 Main Agent (You)
   ├─> Create team + context document
   ├─> Spawn Planner agent
-  ├─> Discuss with Planner (multi-turn)
+  ├─> Discuss with Planner (multi-turn plan review)
   ├─> Planner designs optimal team structure
   ├─> Spawn specialists based on plan
   └─> Wait for results
 
 Planner Agent:
   ├─> Analyze task complexity
-  ├─> Design team structure (3-5 specialists)
+  ├─> Draft team structure and success criteria (3-5 specialists)
+  ├─> Revise plan after main-agent feedback
   ├─> Define collaboration pattern
   └─> Output JSON plan
 
@@ -72,9 +73,6 @@ ${user_task_description}
 - [Key information 1]
 - [Key information 2]
 - [Known constraints]
-
-## Success Criteria
-- [What good looks like]
 `
 })
 
@@ -105,6 +103,7 @@ Send your plan to team-lead via SendMessage. Include:
 - Specialist list (name, role, focus areas, coordinates with)
 - Collaboration pattern
 - **Synthesizer** (REQUIRED - designate who produces final report)
+- Draft success criteria derived from the task analysis
 - Rationale
 
 **Discussion protocol**: 1-2 rounds typical, max 3. Approve when "good enough" not "perfect". If no convergence after 3 rounds, simplify the task.
@@ -269,12 +268,6 @@ Path: /home/user/project/src/auth/
 - Must maintain backward compatibility
 - Performance is secondary to security
 - Known issue: inconsistent session timeout handling
-
-## Success Criteria
-- All security vulnerabilities identified
-- Architecture scalability assessed
-- Code quality gaps documented
-- Clear go/no-go recommendation
 `
 })
 

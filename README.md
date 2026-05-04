@@ -1,6 +1,6 @@
 # claude-code-better-agent-team
 
-> A Claude Code skill for running planner-led agent teams on complex review, research, and design tasks.
+> Compatibility-aware orchestration for Claude Code Agent Teams, with planner negotiation, robust meta-prompts, and peer-to-peer specialist collaboration.
 
 [![Claude Code](https://img.shields.io/badge/Claude-Code-7c3aed?style=flat-square&logo=anthropic&logoColor=white)](https://code.claude.com/docs)
 [![Agent Teams](https://img.shields.io/badge/agent%20teams-experimental-orange?style=flat-square)](https://code.claude.com/docs/en/agent-teams)
@@ -9,43 +9,55 @@
 
 ## What is this?
 
-A [Claude Code](https://code.claude.com/docs) skill that uses the experimental [Agent Teams](https://code.claude.com/docs/en/agent-teams) feature. Instead of manually deciding which agents to spawn, a planner agent analyzes your task, proposes the team structure, and coordinates specialist agents toward a final report.
+A [Claude Code](https://code.claude.com/docs) skill that uses the experimental [Agent Teams](https://code.claude.com/docs/en/agent-teams) feature. Its value is the orchestration layer around Agent Teams: planner negotiation, compatibility-aware meta-prompts, constrained JSON handoff, loop-prevention guidance, and specialist collaboration rules that keep teams coordinated across Claude Code's evolving interface.
 
 ```
 You: "Review this module for production readiness"
 
-┌─────────────┐
-│ Main Agent  │  creates context and asks for a team plan
-└──────┬──────┘
-       │
-       ▼
-┌─────────────┐
-│   Planner   │  proposes specialists, focus areas, and synthesizer
-└──────┬──────┘
-       │
-       │  plan feedback / approval
-       ▲
-┌──────┴──────┐
-│ Main Agent  │  spawns the approved team
-└──────┬──────┘
-       │
-       ├─────────────┬─────────────┐
-       ▼             ▼             ▼
-┌──────────┐   ┌──────────┐   ┌──────────┐
-│ Security │↔──│ Architect│↔──│ Quality  │
-└──────────┘   └──────────┘   └──────────┘
-       │             │             │
-       └─────────────┴─────────────┘
-             shared findings
+┌──────────────────────────────────────────────┐
+│ Main Agent                                   │
+│ Neutral task context, no fixed specialists   │
+└──────────────────────┬───────────────────────┘
+                       │
+                       │ Round 1: ask for team design
+                       ▼
+┌──────────────────────────────────────────────┐
+│ Planner                                      │
+│ Drafts specialists, synthesizer, criteria    │
+└──────────────────────┬───────────────────────┘
+                       │
+                       │ Round 1 response: proposed plan
+                       ▼
+┌──────────────────────────────────────────────┐
+│ Main Agent                                   │
+│ Reviews overlap, missing perspectives, tools │
+└──────────────────────┬───────────────────────┘
+                       │
+                       │ Round 2: feedback or approval
+                       ▼
+┌──────────────────────────────────────────────┐
+│ Planner                                      │
+│ Final JSON plan after negotiation            │
+└──────────────────────┬───────────────────────┘
+                       │ spawn approved team
+        ┌──────────────┼──────────────┐
+        ▼              ▼              ▼
+   ┌──────────┐   ┌──────────┐   ┌──────────┐
+   │ Security │↔──│ Architect│↔──│ Quality  │
+   └──────────┘   └──────────┘   └──────────┘
+        │              │              │
+        └──────────────┴──────────────┘
+              evidence, disputes, final synthesis
 ```
 
 ## Key Features
 
-- **Adaptive team structure** — Planner analyzes each task and designs the optimal specialist team
+- **Planner negotiation** — Main Agent and Planner discuss the team before any specialists are spawned
+- **Compatibility-aware meta-prompts** — Prompts account for Agent Teams constraints, tool boundaries, and evolving interfaces
+- **Adaptive team structure** — Planner analyzes each task and designs the specialist team, success criteria, and synthesizer
 - **Peer-to-peer collaboration** — Specialists discover each other, share findings, and resolve contradictions autonomously
-- **Multi-turn planning** — Main agent and planner discuss until the plan is "good enough"
 - **Built-in guardrails** — Timeout guidance, message loop limits, and disputed-findings handling
-- **Universal template** — One specialist template works for any domain
+- **Universal specialist meta-prompt** — Domain focus is injected into a robust collaboration protocol
 - **Conflict resolution** — Disagreements are documented, not hidden
 
 ## Requirements
@@ -106,18 +118,19 @@ You can also trigger it naturally:
 
 | Phase | Who | What |
 |-------|-----|------|
-| **1. Setup** | Main Agent | Creates team, writes context document, spawns planner |
-| **2. Design** | Planner + Main Agent | Discuss team structure (1-2 rounds, max 3) |
+| **1. Setup** | Main Agent | Creates team, writes neutral task context, spawns planner |
+| **2. Design** | Planner + Main Agent | Discuss team structure, specialist scope, and success criteria (1-2 rounds, max 3) |
 | **3. Execute** | Specialists | Spawn in parallel, work autonomously, collaborate peer-to-peer |
 | **4. Synthesize** | Designated Synthesizer | Collects all findings, produces final report |
 
 ### Why a Planner?
 
-Traditional multi-agent systems require you to define the team structure upfront. Agent Team uses a **planner agent** that:
+Traditional multi-agent workflows often require you to define the team structure upfront. This skill uses a **planner agent** that:
 
 - Analyzes task complexity and domain requirements
 - Identifies which perspectives are needed
 - Defines clear boundaries between specialists
+- Derives success criteria through discussion with the main agent
 - Designates who produces the final report
 
 This means the team adapts to each task — you don't have to guess.

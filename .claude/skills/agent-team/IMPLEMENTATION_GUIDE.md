@@ -10,14 +10,14 @@ This guide provides detailed instructions for implementing the **Meta Collaborat
 
 The main agent's job is to:
 1. Create the team and context
-2. Spawn planner and discuss team design
+2. Spawn planner and discuss team design, gaps, and success criteria
 3. Spawn specialists based on approved plan
 4. Get out of the way
 
 The planner's job is to:
 1. Analyze the task complexity and requirements
-2. Design optimal team structure (3-5 specialists)
-3. Discuss with main agent and refine
+2. Draft optimal team structure and success criteria (3-5 specialists)
+3. Discuss with main agent and refine the plan
 4. Output final JSON plan
 
 The specialists' job is to:
@@ -62,9 +62,6 @@ ${user_task_description}
 - [Key information 1]
 - [Key information 2]
 - [Known constraints]
-
-## Success Criteria
-- [What good looks like]
 `
 })
 
@@ -95,6 +92,7 @@ Send your plan to team-lead via SendMessage. Include:
 - Specialist list (name, role, focus areas, coordinates_with)
 - Collaboration pattern
 - **Synthesizer** (REQUIRED - designate who produces final report)
+- Draft success criteria derived from the task analysis
 - Rationale
 
 **Discussion protocol**:
@@ -433,12 +431,6 @@ Path: /home/user/project/src/auth/
 - Must maintain backward compatibility
 - Performance is secondary to security
 - Known issue: inconsistent session timeout handling
-
-## Success Criteria
-- All security vulnerabilities identified
-- Architecture scalability assessed
-- Code quality gaps documented
-- Clear go/no-go recommendation
 `
 })
 
