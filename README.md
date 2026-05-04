@@ -1,4 +1,4 @@
-# Agent Team for Claude Code
+# Claude Code Better Agent Team
 
 > A Claude Code skill for running planner-led agent teams on complex review, research, and design tasks.
 
@@ -62,24 +62,22 @@ Download or clone this repository, then run from the repository root:
 
 ### Option B: Install with curl
 
-Replace `OWNER/agent-team` with the GitHub repository path after publishing:
-
 ```bash
-curl -fsSLO https://raw.githubusercontent.com/OWNER/agent-team/main/install.sh
+curl -fsSLO https://raw.githubusercontent.com/qcx1919788736-collab/Claudecode-better-agentteam/main/install.sh
 less install.sh
-AGENT_TEAM_REPO=OWNER/agent-team bash install.sh
+AGENT_TEAM_REPO=qcx1919788736-collab/Claudecode-better-agentteam bash install.sh
 ```
 
 For a one-line install:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/OWNER/agent-team/main/install.sh | AGENT_TEAM_REPO=OWNER/agent-team bash
+curl -fsSL https://raw.githubusercontent.com/qcx1919788736-collab/Claudecode-better-agentteam/main/install.sh | AGENT_TEAM_REPO=qcx1919788736-collab/Claudecode-better-agentteam bash
 ```
 
 You can install from a different branch or tag with `AGENT_TEAM_REF`:
 
 ```bash
-AGENT_TEAM_REPO=OWNER/agent-team AGENT_TEAM_REF=main bash install.sh
+AGENT_TEAM_REPO=qcx1919788736-collab/Claudecode-better-agentteam AGENT_TEAM_REF=main bash install.sh
 ```
 
 By default, the installer writes to `~/.claude/skills/agent-team`. Override the base skills directory with `CLAUDE_SKILLS_DIR`.

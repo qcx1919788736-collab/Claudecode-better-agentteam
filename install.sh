@@ -39,7 +39,7 @@ fi
 repo="${AGENT_TEAM_REPO:-}"
 ref="${AGENT_TEAM_REF:-main}"
 
-[ -n "$repo" ] || fail "AGENT_TEAM_REPO is required for curl installs, for example: AGENT_TEAM_REPO=OWNER/agent-team bash install.sh"
+[ -n "$repo" ] || fail "AGENT_TEAM_REPO is required for curl installs, for example: AGENT_TEAM_REPO=qcx1919788736-collab/Claudecode-better-agentteam bash install.sh"
 
 tmp_dir="$(mktemp -d)"
 trap 'rm -rf "$tmp_dir"' EXIT
