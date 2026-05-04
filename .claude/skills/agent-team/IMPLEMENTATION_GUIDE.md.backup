@@ -1,0 +1,298 @@
+# Agent Team Implementation Guide
+
+This guide provides detailed instructions for implementing the **Flat Coordinator Pattern** — where the main agent directly spawns and coordinates all specialists.
+
+## Critical Constraint
+
+**Sub-agents do NOT have the Agent tool.** Only the main agent can spawn agents. Any design that relies on a sub-agent spawning other agents will fail.
+
+## Quick Start
+
+### Main Agent's Workflow (3 phases)
+
+```javascript
+// Phase 1: Plan subtasks (in your head or with TaskCreate for tracking)
+TaskCreate({ subject: "Architecture analysis", description: "..." })
+TaskCreate({ subject: "Security review", description: "..." })
+TaskCreate({ subject: "Code quality review", description: "..." })
+
+// Phase 2: Spawn ALL specialists in ONE message (parallel Agent calls)
+Agent({
+  description: "Architecture analysis",
+  model: "sonnet",
+  prompt: `Analyze /path/to/project for architecture.
+    Focus: structure, patterns, dependencies.
+    Output: findings with file:line evidence, confidence levels.`
+})
+
+Agent({
+  description: "Security review",
+  model: "sonnet",
+  prompt: `Security review of /path/to/project.
+    Focus: OWASP top 10, secrets, input validation.
+    Output: findings with file:line evidence, confidence levels.`
+})
+
+Agent({
+  description: "Code quality review",
+  model: "sonnet",
+  prompt: `Code quality review of /path/to/project.
+    Focus: bugs, anti-patterns, error handling.
+    Output: findings with file:line evidence, confidence levels.`
+})
+
+// Phase 3: Results come back as tool results. Synthesize into final report.
+```
+
+**That's it.** No Team Lead, no SendMessage, no inbox routing.
+
+## Phase 1: Task Design
+
+### Breaking Down the Task
+
+Create 3-5 non-overlapping subtasks. Each specialist should:
+- Have a clear, bounded scope
+- Work on different files/aspects (no overlap)
+- Return results in a consistent format
+
+### Good Task Decomposition Examples
+
+**Code Review:**
+- Architecture & design patterns
+- Security vulnerabilities
+- Performance issues
+- Code quality & maintainability
+
+**Research Synthesis:**
+- Literature review (domain A)
+- Literature review (domain B)
+- Comparative analysis
+- Gap identification
+
+**Architecture Critique:**
+- Scalability analysis
+- Security architecture
+- Developer experience
+- Operational concerns
+
+### Bad Task Decomposition (causes overlap)
+- "Review file A" + "Review file B" (what if findings span both?)
+- "Find bugs" + "Find security issues" (security issues ARE bugs)
+- Too many tasks (7+ agents = diminishing returns)
+
+## Phase 2: Spawning Specialists
+
+### The Golden Rule: ALL in ONE message
+
+Call Agent() multiple times in the **same response**. This ensures true parallelism:
+
+```
+Message to Claude:
+  → Agent call 1 (architecture)
+  → Agent call 2 (security)
+  → Agent call 3 (quality)
+  ← Result 1 comes back
+  ← Result 2 comes back
+  ← Result 3 comes back
+```
+
+### Specialist Prompt Template
+
+Each prompt MUST be self-contained. The specialist has ZERO context about your conversation.
+
+```markdown
+# Task: [Clear title]
+
+## What to do
+[Specific analysis/investigation task]
+
+## Project path
+/absolute/path/to/project
+
+## Focus areas
+- [Specific file or directory]
+- [Specific aspect to analyze]
+- [Specific patterns to look for]
+
+## Output format
+For each finding:
+1. **Finding**: [One-line description]
+2. **Evidence**: [file:line reference, code snippet, or data]
+3. **Impact**: [Why this matters]
+4. **Confidence**: High/Medium/Low
+
+## Constraints
+- Only analyze the specified scope
+- If you can't access something, note it as a limitation
+- Don't speculate — only report what you can verify
+```
+
+### Model Selection
+
+Use `model: "sonnet"` for specialists unless you have a specific reason not to. This maps to `ANTHROPIC_DEFAULT_SONNET_MODEL` in your settings.
+
+### run_in_background
+
+For true parallel execution:
+- If you want to spawn agents and continue doing other work: `run_in_background: true`
+- If you want to wait for results immediately: omit (default is foreground)
+
+## Phase 3: Synthesis
+
+### Collecting Results
+
+Each Agent() call returns its result directly. You'll see:
+- The specialist's analysis text
+- Any tool calls they made
+- Token usage and duration
+
+### Synthesis Template
+
+```markdown
+# [Task Name] — Multi-Agent Analysis Report
+
+## Executive Summary
+[2-3 sentence overview of key findings]
+
+## Specialists
+- **Agent A**: [What they analyzed]
+- **Agent B**: [What they analyzed]
+- **Agent C**: [What they analyzed]
+
+## Agreed Findings
+[Findings where multiple specialists converged]
+
+### Finding 1: [Title]
+- **Evidence**: [file:line, specific details]
+- **Confidence**: High
+- **Specialists**: A, B (both identified this)
+
+### Finding 2: [Title]
+...
+
+## Disputed Findings
+[Findings where specialists disagree — present both sides]
+
+### Dispute 1: [Title]
+- **Agent A's view**: [Their position + evidence]
+- **Agent B's view**: [Their position + evidence]
+- **Assessment**: [Your judgment on which is more convincing]
+
+## Confidence Assessment
+| Finding | Confidence | Evidence Quality |
+|---------|-----------|-----------------|
+| [Finding 1] | High | Strong (multiple sources) |
+| [Finding 2] | Medium | Moderate (single source) |
+
+## Open Questions
+1. [Question that couldn't be resolved]
+
+## Recommended Next Actions
+1. [Action based on findings]
+```
+
+## Optional: Observer Agent
+
+If the task is high-stakes, spawn an Observer **after** specialists complete:
+
+```javascript
+// Spawn specialists first (Phase 2)
+Agent({ description: "Arch review", ... })
+Agent({ description: "Security review", ... })
+
+// Collect their results, then spawn Observer
+Agent({
+  description: "Observer — meta-review",
+  model: "sonnet",
+  prompt: `Review these specialist findings for blind spots, biases, and contradictions.
+
+## Specialist A findings:
+[paste results]
+
+## Specialist B findings:
+[paste results]
+
+## Your task:
+1. Identify blind spots or missed areas
+2. Find contradictions between findings
+3. Check evidence quality
+4. Suggest corrections or additions
+
+Output: List of corrections with evidence and reasoning.`
+})
+```
+
+The Observer's corrections can then be incorporated into your final synthesis.
+
+## Optional: TaskList Tracking
+
+If you want progress visibility for the user:
+
+```javascript
+// Phase 1: Create tracking tasks
+TaskCreate({ subject: "Architecture analysis", description: "..." })
+TaskCreate({ subject: "Security review", description: "..." })
+
+// Phase 2: Spawn specialists (tasks are just for tracking)
+Agent({ ... }) // returns result
+
+// Mark tasks as you go
+TaskUpdate({ taskId: "1", status: "in_progress" })
+// ... specialist completes ...
+TaskUpdate({ taskId: "1", status: "completed" })
+```
+
+**Important**: TaskList is for tracking only. Specialists won't see or interact with tasks unless you explicitly include task IDs in their prompts.
+
+## Antipatterns to Avoid
+
+### 1. Creating a Team Lead Layer
+```
+❌ Main → Team Lead → Specialists
+✅ Main → Specialists (directly)
+```
+Sub-agents can't spawn agents. The Team Lead will either go idle or do everything itself.
+
+### 2. Using SendMessage for Results
+```
+❌ Specialist → SendMessage → Main Agent
+✅ Agent() call returns result directly
+```
+SendMessage delivery is unreliable. Agent() results are guaranteed.
+
+### 3. Too Many Agents
+```
+❌ 7+ agents for one task
+✅ 3-5 agents (optimal)
+```
+Diminishing returns past 5. Merge related concerns.
+
+### 4. Overlapping Scopes
+```
+❌ Agent A: "Review auth.js" + Agent B: "Review auth.js"
+✅ Agent A: "Review auth security" + Agent B: "Review auth performance"
+```
+Different aspects, same files is fine. Same aspects, same files causes duplication.
+
+### 5. Vague Prompts
+```
+❌ "Review this project for issues"
+✅ "Analyze src/auth/ for OWASP Top 10. Check: SQL injection in queries, XSS in output, CSRF in forms. Output: finding + file:line + confidence."
+```
+
+## Troubleshooting
+
+**Specialist returns shallow results**
+→ Prompt was too vague. Add specific files, specific patterns to look for, specific output format.
+
+**Results contradict each other**
+→ This is valuable! Present both sides with evidence in your synthesis. Don't force consensus.
+
+**One agent takes much longer**
+→ Normal. Different scopes have different complexity. Wait for all results before synthesizing.
+
+**Agent says "I don't have access to X"**
+→ Path was wrong or permissions issue. Verify the path exists and is readable.
+
+**Results are identical / no diversity**
+→ Scopes overlapped too much. Redesign with more distinct focus areas.
