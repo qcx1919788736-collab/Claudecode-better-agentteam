@@ -52,16 +52,39 @@ Agent Teams is still experimental. Expect behavior and tool names to change as C
 
 ## Installation
 
-### 1. Install the skill
+### Option A: Install with Git
 
 Download or clone this repository, then run from the repository root:
 
 ```bash
-mkdir -p ~/.claude/skills
-cp -R .claude/skills/agent-team ~/.claude/skills/
+./install.sh
 ```
 
-### 2. Enable agent teams
+### Option B: Install with curl
+
+Replace `OWNER/agent-team` with the GitHub repository path after publishing:
+
+```bash
+curl -fsSLO https://raw.githubusercontent.com/OWNER/agent-team/main/install.sh
+less install.sh
+AGENT_TEAM_REPO=OWNER/agent-team bash install.sh
+```
+
+For a one-line install:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/OWNER/agent-team/main/install.sh | AGENT_TEAM_REPO=OWNER/agent-team bash
+```
+
+You can install from a different branch or tag with `AGENT_TEAM_REF`:
+
+```bash
+AGENT_TEAM_REPO=OWNER/agent-team AGENT_TEAM_REF=main bash install.sh
+```
+
+By default, the installer writes to `~/.claude/skills/agent-team`. Override the base skills directory with `CLAUDE_SKILLS_DIR`.
+
+### Enable agent teams
 
 Add to your `~/.claude/settings.json`:
 
@@ -73,7 +96,7 @@ Add to your `~/.claude/settings.json`:
 }
 ```
 
-### 3. Use it
+### Use it
 
 In Claude Code, just describe your task:
 
