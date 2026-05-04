@@ -1,4 +1,4 @@
-# Claude Code Better Agent Team
+# claude-code-better-agent-team
 
 > A Claude Code skill for running planner-led agent teams on complex review, research, and design tasks.
 
@@ -14,23 +14,29 @@ A [Claude Code](https://code.claude.com/docs) skill that uses the experimental [
 ```
 You: "Review this module for production readiness"
 
-          ┌─────────────┐
-          │  Main Agent  │  ← You (facilitator)
-          └──────┬──────┘
-                 │
-          ┌──────▼──────┐
-          │   Planner    │  ← Designs the team
-          └──────┬──────┘
-                 │ JSON plan
-    ┌────────────┼────────────┐
-    ▼            ▼            ▼
-┌────────┐ ┌────────┐ ┌────────┐
-│Security│ │Architect│ │Quality │  ← Specialists
-└───┬────┘ └───┬────┘ └───┬────┘    (autonomous)
-    │          │          │
-    └──────────┴──────────┘
-        Peer-to-peer
-       collaboration
+┌─────────────┐
+│ Main Agent  │  creates context and asks for a team plan
+└──────┬──────┘
+       │
+       ▼
+┌─────────────┐
+│   Planner   │  proposes specialists, focus areas, and synthesizer
+└──────┬──────┘
+       │
+       │  plan feedback / approval
+       ▲
+┌──────┴──────┐
+│ Main Agent  │  spawns the approved team
+└──────┬──────┘
+       │
+       ├─────────────┬─────────────┐
+       ▼             ▼             ▼
+┌──────────┐   ┌──────────┐   ┌──────────┐
+│ Security │↔──│ Architect│↔──│ Quality  │
+└──────────┘   └──────────┘   └──────────┘
+       │             │             │
+       └─────────────┴─────────────┘
+             shared findings
 ```
 
 ## Key Features
@@ -45,64 +51,52 @@ You: "Review this module for production readiness"
 ## Requirements
 
 - Claude Code v2.1.32 or newer
-- Agent Teams enabled with `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1`
+- Agent Teams enabled with `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1` (the installer does this)
 - A Claude Code environment that supports custom skills in `~/.claude/skills/`
 
 Agent Teams is still experimental. Expect behavior and tool names to change as Claude Code evolves.
 
 ## Installation
 
-### Option A: Install with Git
-
-Download or clone this repository, then run from the repository root:
+One command installs the skill and enables Claude Code Agent Teams:
 
 ```bash
+curl -fsSL https://raw.githubusercontent.com/qcx1919788736-collab/claude-code-better-agent-team/main/install.sh | bash
+```
+
+The installer:
+
+- installs the skill to `~/.claude/skills/agent-team`
+- backs up `~/.claude/settings.json` if it already exists
+- sets `env.CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS` to `"1"`
+
+To inspect the script first:
+
+```bash
+curl -fsSLO https://raw.githubusercontent.com/qcx1919788736-collab/claude-code-better-agent-team/main/install.sh
+less install.sh
+bash install.sh
+```
+
+Local clone works too:
+
+```bash
+git clone https://github.com/qcx1919788736-collab/claude-code-better-agent-team.git
+cd claude-code-better-agent-team
 ./install.sh
 ```
 
-### Option B: Install with curl
+Set `SKIP_CLAUDE_CONFIG=1` if you only want to copy the skill and edit settings yourself.
 
-```bash
-curl -fsSLO https://raw.githubusercontent.com/qcx1919788736-collab/Claudecode-better-agentteam/main/install.sh
-less install.sh
-AGENT_TEAM_REPO=qcx1919788736-collab/Claudecode-better-agentteam bash install.sh
-```
+## Usage
 
-For a one-line install:
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/qcx1919788736-collab/Claudecode-better-agentteam/main/install.sh | AGENT_TEAM_REPO=qcx1919788736-collab/Claudecode-better-agentteam bash
-```
-
-You can install from a different branch or tag with `AGENT_TEAM_REF`:
-
-```bash
-AGENT_TEAM_REPO=qcx1919788736-collab/Claudecode-better-agentteam AGENT_TEAM_REF=main bash install.sh
-```
-
-By default, the installer writes to `~/.claude/skills/agent-team`. Override the base skills directory with `CLAUDE_SKILLS_DIR`.
-
-### Enable agent teams
-
-Add to your `~/.claude/settings.json`:
-
-```json
-{
-  "env": {
-    "CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS": "1"
-  }
-}
-```
-
-### Use it
-
-In Claude Code, just describe your task:
+Restart Claude Code after installation, then run:
 
 ```
 /agent-team Review the authentication module for production readiness
 ```
 
-Or trigger it naturally:
+You can also trigger it naturally:
 
 > "I need a comprehensive code review of the payment system — security, performance, and code quality"
 
@@ -208,22 +202,11 @@ After approval, specialists work in parallel:
 
 Architect, as the designated synthesizer, collects the findings and produces the final report with agreed findings, disputed findings, confidence assessments, and recommended actions.
 
-## Configuration
+## Advanced Options
 
-### Required Settings
+The installer manages `~/.claude/settings.json` automatically. Set `SKIP_CLAUDE_CONFIG=1` if you want to install only the skill files.
 
-```json
-// ~/.claude/settings.json
-{
-  "env": {
-    "CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS": "1"
-  }
-}
-```
-
-### Optional: Lifecycle Hooks
-
-Claude Code can run hooks as agent teams create and complete work. For example, use `TeammateIdle` as a lightweight quality gate when a teammate is about to stop:
+Claude Code can also run hooks as agent teams create and complete work. For example, use `TeammateIdle` as a lightweight quality gate when a teammate is about to stop:
 
 ```json
 {
@@ -271,6 +254,7 @@ Claude Code can run hooks as agent teams create and complete work. For example, 
 │   ├── IMPLEMENTATION_GUIDE.md        # Detailed guide with universal specialist template
 │   └── IMPLEMENTATION_GUIDE.md.backup # Legacy flat coordinator pattern reference
 ├── examples/                          # Example prompts and output shapes
+├── install.sh                          # One-command installer
 ├── LICENSE
 └── README.md
 ```
